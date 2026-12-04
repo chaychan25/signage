@@ -183,7 +183,9 @@ app.delete('/api/screens/:id', (req, res) => {
 app.post('/api/media', upload.single('file'), (req, res) => {
   if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
   const db = readDb();
-  const isVideo = req.file.mimetype.startsWith('video/');
+  const ext = path.extname(req.file.originalname).toLowerCase();
+  const videoExts = ['.mp4', '.webm', '.ogg', '.mov', '.avi', '.mkv', '.wmv', '.flv', '.m4v', '.3gp', '.ts'];
+  const isVideo = req.file.mimetype.startsWith('video/') || videoExts.includes(ext);
   const item = {
     id: `media-${uuidv4().slice(0, 8)}`,
     name: req.body.name || req.file.originalname,

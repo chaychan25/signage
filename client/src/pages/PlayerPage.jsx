@@ -46,20 +46,23 @@ export default function PlayerPage() {
   const playlist = config?.playlist;
   const floorplan = config?.floorplan;
   const items = playlist?.items || [];
+  const isLoop = screen?.loop !== false;
+  const isFreeze = !!screen?.freeze;
   const currentItem = items[slideIndex % Math.max(items.length, 1)];
 
   // Auto-advance playlist for images
   useEffect(() => {
-    if (screen?.mode !== 'playlist' || items.length === 0) return;
+    if (screen?.mode !== 'playlist' || items.length === 0 || isFreeze) return;
+    if (!isLoop && slideIndex >= items.length - 1) return;
     const item = items[slideIndex % items.length];
     if (!item || item.media?.type === 'video') return;
 
     const timer = setTimeout(() => {
-      setSlideIndex((prev) => (prev + 1) % items.length);
+      setSlideIndex((prev) => (isLoop ? (prev + 1) % items.length : Math.min(prev + 1, items.length - 1)));
     }, (item.duration || 8) * 1000);
 
     return () => clearTimeout(timer);
-  }, [slideIndex, items, screen?.mode]);
+  }, [slideIndex, items, screen?.mode, isLoop, isFreeze]);
 
   const orientation = screen?.orientation || 0;
   const isPortraitRotated = orientation === 90 || orientation === 270;
@@ -83,28 +86,6 @@ export default function PlayerPage() {
       style={{ width: '100vw', height: '100vh', background: '#000', overflow: 'hidden', cursor: isFullscreen ? 'none' : 'pointer' }}
     >
       <div style={containerStyle}>
-        {!isFullscreen && (
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              enterFullscreen();
-            }}
-            style={{
-              position: 'absolute',
-              top: 12,
-              left: 12,
-              zIndex: 60,
-              background: 'rgba(15, 23, 42, 0.8)',
-              color: '#f8fafc',
-              border: '1px solid rgba(255,255,255,0.2)',
-              borderRadius: 6,
-              padding: '6px 12px',
-              fontSize: 13,
-            }}
-          >
-            คลิกที่ใดก็ได้เพื่อเปิด Fullscreen
-          </button>
-        )}
         {/* Connection indicator (subtle dot in corner) */}
         <div
           title={connected ? 'Online' : 'Reconnecting...'}
@@ -195,7 +176,14 @@ export default function PlayerPage() {
                 autoPlay
                 muted
                 playsInline
-                onEnded={() => setSlideIndex((prev) => (prev + 1) % items.length)}
+                loop={isLoop && items.length === 1}
+                onEnded={() => {
+                  if (isLoop) {
+                    setSlideIndex((prev) => (prev + 1) % items.length);
+                  } else if (slideIndex < items.length - 1) {
+                    setSlideIndex((prev) => prev + 1);
+                  }
+                }}
                 style={{ width: '100%', height: '100%', objectFit: 'contain' }}
               />
             ) : (

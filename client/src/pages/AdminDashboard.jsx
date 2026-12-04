@@ -321,6 +321,25 @@ export default function AdminDashboard() {
                     style={{ width: '100%' }}
                   />
                 </div>
+
+                <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', marginTop: 4 }}>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, cursor: 'pointer' }}>
+                    <input
+                      type="checkbox"
+                      checked={screen.loop !== false}
+                      onChange={(e) => updateScreen(screen.id, { loop: e.target.checked })}
+                    />
+                    เล่นวนตลอด (Loop)
+                  </label>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, cursor: 'pointer' }}>
+                    <input
+                      type="checkbox"
+                      checked={!!screen.freeze}
+                      onChange={(e) => updateScreen(screen.id, { freeze: e.target.checked })}
+                    />
+                    แช่ภาพ (Freeze)
+                  </label>
+                </div>
               </div>
             ))}
           </div>
@@ -334,7 +353,7 @@ export default function AdminDashboard() {
             <input
               ref={mediaInputRef}
               type="file"
-              accept="image/*,video/*"
+              accept="image/*,video/*,.mp4,.webm,.ogg,.mov,.avi,.mkv,.wmv,.flv,.m4v,.3gp,.ts"
               onChange={uploadMedia}
               style={{ display: 'none' }}
             />
